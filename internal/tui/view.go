@@ -9,14 +9,25 @@ func (m Model) View() string {
 		return m.errMessage
 	}
 
+	var msg strings.Builder
+	msg.WriteString("• press CTRL + C to quit \n")
+	msg.WriteString("• press ENTER ↵  to Select \n")
+	msg.WriteString("• press BACKSPACE 󰁮  to go back \n\n")
+
+	var screenMsg string
+
 	switch m.screen {
 	case ScreenConnections:
-		return renderConnections(m)
+		screenMsg = renderConnections(m)
 	case ScreenDatabase:
-		return renderDatabase(m)
+		screenMsg = renderDatabase(m)
 	default:
-		return "no screen found!"
+		screenMsg = "no screen found!"
 	}
+
+	msg.WriteString(screenMsg)
+
+	return msg.String()
 }
 
 func renderDatabase(m Model) string {
@@ -35,19 +46,14 @@ func renderConnections(m Model) string {
 func buildSelectableString(m Model, items []string) string {
 	var msg strings.Builder
 
-	if m.selected != -1 {
-		msg.WriteString(" Selected : " + m.items[m.cursor])
-	} else {
-		for index, item := range items {
+	for index, item := range items {
 
-			msg.WriteString(" ")
-			if index == m.cursor {
-				msg.WriteString("> ")
-			}
-
-			msg.WriteString(item)
-			msg.WriteString("\n")
+		if index == m.cursor {
+			msg.WriteString("> ")
 		}
+
+		msg.WriteString(item)
+		msg.WriteString("\n")
 	}
 	return msg.String()
 }
